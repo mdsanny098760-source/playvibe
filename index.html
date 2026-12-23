@@ -1,0 +1,385 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PlayVibe – Watch & Share</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#100e1a">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#100e1a;--card:#1c1929;--text:#f5f3ff;--mute:#a29db8;--accent:#ff3d71;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Sora,system-ui,sans-serif;padding-bottom:80px}
+header{padding:14px 16px;display:flex;gap:10px;align-items:baseline}header b{font-size:22px;color:var(--accent)}small,.card p{color:var(--mute)}
+main{max-width:960px;margin:auto;padding:0 16px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);padding-bottom:env(safe-area-inset-bottom)}
+nav a{flex:1;text-align:center;padding:16px;color:var(--text);text-decoration:none}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.card{color:inherit;text-decoration:none}.card img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;background:var(--card)}
+.card h3{margin:6px 0 0;font-size:15px}.card p{margin:0;font-size:12px}
+form{display:grid;gap:12px;max-width:440px;margin:auto}label{display:grid;gap:4px;color:var(--mute)}
+input,textarea,select,button{font:inherit;color:var(--text);background:var(--card);border:1px solid #35304a;border-radius:10px;padding:12px}
+button{background:var(--accent);border:0;font-weight:600;margin:4px 4px 4px 0}button:disabled{opacity:.5}.ghost{background:var(--card)}
+video{width:100%;max-height:70vh;background:#000;border-radius:14px}progress{width:100%;accent-color:var(--accent)}
+#toast{position:fixed;left:16px;right:16px;bottom:90px;background:#fff;color:#111;padding:12px;border-radius:10px;display:none}
+form.search{display:flex;max-width:none;margin-bottom:16px}.search input{flex:1;min-width:0}
+.comment{border-bottom:1px solid #35304a;padding:8px 0}.comment p{margin:4px 0}summary{padding:12px 0}
+nav a{padding:16px 1px;font-size:11px}
+.shorts{height:calc(100vh - 150px);overflow-y:auto;scroll-snap-type:y mandatory}.shorts section{height:100%;scroll-snap-align:start;position:relative}.shorts video{height:100%;max-height:none;object-fit:contain}
+.info{position:absolute;left:10px;bottom:16px;right:110px;text-shadow:0 1px 4px #000}.side{position:absolute;right:4px;bottom:16px;display:grid}
+.note{display:block;color:inherit;text-decoration:none;padding:12px;border-bottom:1px solid #35304a}.note small{display:block}.unread{background:var(--card)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px}.stat{background:var(--card);border-radius:14px;padding:14px}.stat b{display:block;font-size:24px}
+.bar{margin-bottom:12px}.bar span,.bar small{display:block}.bar i{display:block;height:8px;min-width:2px;border-radius:4px;background:var(--accent)}
+.avatar,.card img.avatar{width:22px;height:22px;aspect-ratio:1;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px}.avatar.big{width:96px;height:96px}.who{display:block;color:var(--accent);padding:6px 0}
+</style></head><body>
+<header><b>PlayVibe</b><small>Watch & Share</small></header>
+<main id="view"></main>
+<nav id="nav" hidden><a href="#home">Home</a><a href="#shorts">Shorts</a><a href="#upload">Upload</a><a href="#following">Following</a><a href="#alerts" id="bell">Alerts</a><a href="#profile">Profile</a></nav>
+<div id="toast" role="status"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+// Public values only. Never put a service-role key or service account here.
+window.PV_CONFIG = {
+  firebase: { apiKey: "AIzaSyBUv3BVXrkSBVUCKZMBPcz0JAOlaAXA_uo", authDomain: "playvibe-6fa65.firebaseapp.com", projectId: "playvibe-6fa65", appId: "1:958849575197:web:df4dfdc5eb01a08a1d59f4" },
+  supabaseUrl: "https://qvbaofcdomgcmsqhtprb.supabase.co",
+  supabaseKey: "sb_publishable_xLOhuungscTaRtY6lQBeYQ_sEKoipMl"
+};
+</script><script>
+const C = window.PV_CONFIG;
+firebase.initializeApp(C.firebase);
+const auth = firebase.auth(), db = firebase.firestore();
+const view = document.getElementById('view'), nav = document.getElementById('nav');
+let registering = false, timer;
+
+// h() sets text through DOM properties, so user content is never parsed as HTML
+const h = (tag, props = {}, ...kids) => { const el = Object.assign(document.createElement(tag), props); el.append(...kids.filter(Boolean)); return el; };
+const toast = m => { const t = document.getElementById('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(timer); timer = setTimeout(() => t.style.display = 'none', 4000); };
+const fail = e => toast(e.message || 'Something went wrong');
+const button = (textContent, fn, className = '') => h('button', { type: 'button', textContent, className, onclick: () => Promise.resolve(fn()).catch(fail) });
+let viewer = { admin: false, blocked: [] };
+const loadViewer = async () => { viewer = await api('whoami'); };
+const visible = v => !viewer.blocked.some(b => b.id === v.uid);
+const field = (label, name, props = {}, tag = 'input') => h('label', {}, label, h(tag, { name, required: true, ...props }));
+const select = (label, name, options) => h('label', {}, label, h('select', { name }, ...options.map(o => h('option', { textContent: o }))));
+function form(fields, text, submit) {
+  const btn = h('button', { textContent: text });
+  const f = h('form', {}, ...fields, btn);
+  f.onsubmit = async e => { e.preventDefault(); btn.disabled = true; try { await submit(Object.fromEntries(new FormData(f))); } catch (x) { fail(x); } btn.disabled = false; };
+  return f;
+}
+async function api(action, data = {}) {
+  const r = await fetch(`${C.supabaseUrl}/functions/v1/media`, { method: 'POST', body: JSON.stringify({ action, ...data }),
+    headers: { 'Content-Type': 'application/json', apikey: C.supabaseKey, 'x-firebase-token': await auth.currentUser.getIdToken() } });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || `Server error ${r.status}`);
+  return j;
+}
+
+function authView(box, register) {
+  const fields = [field('Email', 'email', { type: 'email' }), field('Password', 'password', { type: 'password', minLength: 8 })];
+  if (register) fields.unshift(field('Full name', 'displayName', { maxLength: 50 }), field('Username', 'username', { maxLength: 20 }));
+  if (register) fields.push(field('Confirm password', 'confirm', { type: 'password' }), field('I am 13 or older', 'age', { type: 'checkbox' }));
+  const f = form(fields, register ? 'Create account' : 'Log in', async v => {
+    if (!register) return auth.signInWithEmailAndPassword(v.email, v.password);
+    if (v.password !== v.confirm) throw new Error('Passwords do not match');
+    const username = v.username.trim().toLowerCase();
+    if (!/^[a-z0-9_]{3,20}$/.test(username)) throw new Error('Username: 3–20 letters, numbers or _');
+    registering = true;
+    try {
+      const { user } = await auth.createUserWithEmailAndPassword(v.email, v.password);
+      try {
+        const batch = db.batch();
+        batch.set(db.doc(`usernames/${username}`), { uid: user.uid });
+        batch.set(db.doc(`users/${user.uid}`), { uid: user.uid, username, displayName: v.displayName.trim(), photoURL: '', bio: '',
+          followersCount: 0, followingCount: 0, totalVideos: 0, createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+          isVerified: false, accountStatus: 'active', monetizationStatus: 'none', role: 'user' });
+        await batch.commit();
+      } catch { await user.delete(); throw new Error('Username taken, or the profile could not be saved'); }
+      await user.sendEmailVerification();
+      toast('Check your email to verify your account');
+    } finally { registering = false; route(); }
+  });
+  box.append(h('h2', { textContent: register ? 'Join PlayVibe' : 'Log in' }), f, h('a', { className: 'who', href: '#rules', textContent: 'Privacy and community rules' }),
+    button(register ? 'I have an account' : 'Create an account', () => { box.replaceChildren(); authView(box, !register); }, 'ghost'));
+  if (!register) box.append(button('Reset password', async () => {
+    const email = f.elements.email.value;
+    if (!email) throw new Error('Enter your email first');
+    await auth.sendPasswordResetEmail(email); toast('Reset email sent');
+  }, 'ghost'));
+}
+
+const card = v => h('a', { className: 'card', href: `#watch/${v.id}` }, h('img', { src: v.thumb, alt: '', loading: 'lazy' }),
+  h('h3', { textContent: v.title }), h('p', {}, v.avatar && h('img', { src: v.avatar, className: 'avatar', alt: '' }), `${v.creator}, ${v.views || 0} views, ${new Date(v.createdAt).toLocaleDateString()}`));
+const cardGrid = (videos, empty) => videos.length ? h('div', { className: 'grid' }, ...videos.filter(visible).map(card)) : h('p', { textContent: empty });
+
+const share = async (id, title) => {
+  const url = `${location.href.split('#')[0]}#watch/${id}`;
+  if (navigator.share) return navigator.share({ title, url }).catch(() => {});
+  await navigator.clipboard.writeText(url); toast('Link copied');
+};
+
+async function shorts(box) {
+  const { videos } = await api('search', { shorts: true });
+  if (!videos.length) return box.append(h('p', { textContent: 'No Shorts yet. Upload a vertical video of 60 seconds or less.' }));
+  const feed = h('div', { className: 'shorts' });
+  const watcher = new IntersectionObserver(all => all.forEach(e => e.target.show(e.isIntersecting)), { root: feed, threshold: 0.7 });
+  for (const v of videos.filter(visible)) {
+    let d, at = 0, visible = false;
+    const video = h('video', { loop: true, playsInline: true, preload: 'none', poster: v.thumb });
+    const play = () => video.play().catch(() => { video.muted = true; video.play().catch(() => {}); });
+    video.onclick = () => { if (video.muted) video.muted = false; else if (video.paused) play(); else video.pause(); };
+    const like = button('Like', async () => { if (d) { Object.assign(d, await api('like', { id: v.id })); paint(); } });
+    const follow = button('Follow', async () => { if (d) { d.following = (await api('follow', { target: d.uid })).following; paint(); } });
+    const paint = () => { like.textContent = `${d.liked ? 'Liked' : 'Like'} (${d.likes})`; follow.textContent = d.following ? 'Unfollow' : 'Follow'; follow.hidden = d.mine; };
+    const el = h('section', {}, video, h('div', { className: 'info' }, h('b', { textContent: v.creator }), h('p', { textContent: v.title })),
+      h('div', { className: 'side' }, like, button('Comment', () => { location.hash = `watch/${v.id}`; }), button('Share', () => share(v.id, v.title)), follow));
+    el.show = async on => {
+      visible = on;
+      if (!on) return video.pause();
+      try {
+        if (Date.now() - at > 3000000) { d = await api('play', { id: v.id }); at = Date.now(); video.src = d.url; paint(); }
+        if (visible && el.isConnected) play();
+      } catch (e) { fail(e); }
+    };
+    feed.append(el); watcher.observe(el);
+  }
+  box.append(feed);
+}
+
+async function notifications(box) {
+  const { items } = await api('notifications');
+  const text = { follow: 'followed you', like: 'liked your video', comment: 'commented on your video' };
+  box.append(h('h2', { textContent: 'Notifications' }),
+    items.length ? button('Mark all as read', async () => { await api('markRead'); route(); }, 'ghost') : h('p', { textContent: 'No notifications yet.' }),
+    ...items.map(n => h('a', { className: n.read ? 'note' : 'note unread', href: n.videoId ? `#watch/${n.videoId}` : '#profile',
+      onclick: () => { if (!n.read) api('markRead', { notificationId: n.id }).catch(fail); } },
+      h('b', { textContent: n.from }), n.text || ` ${text[n.type]}`, h('small', { textContent: new Date(n.createdAt).toLocaleString() }))));
+}
+
+async function dashboard(box) {
+  const s = await api('dashboard');
+  const stat = (label, n) => h('div', { className: 'stat' }, h('b', { textContent: n.toLocaleString() }), h('small', { textContent: label }));
+  const max = Math.max(1, ...s.recent.map(v => v.views));
+  const canApply = s.validFollowers >= s.required && (s.status === 'none' || s.status === 'rejected');
+  const state = { pending: 'Your application is waiting for admin review.', approved: 'Your application is approved.', rejected: 'Your application was rejected.' }[s.status];
+  box.append(h('h2', { textContent: 'Creator Dashboard' }),
+    h('div', { className: 'stats' }, stat('Followers', s.followers), stat('Videos', s.videos), stat('Views', s.views), stat('Likes', s.likes), stat('Comments', s.comments)),
+    h('h3', { textContent: 'Monetization' }), h('p', { textContent: `${s.validFollowers} of ${s.required} valid followers` }),
+    h('progress', { max: s.required, value: Math.min(s.validFollowers, s.required) }),
+    h('p', { textContent: state || (canApply ? 'You are eligible to apply.' : 'Valid followers are accounts with a verified email.') }),
+    s.note && h('p', { textContent: `Admin note: ${s.note}` }),
+    canApply && button('Apply for monetization', async () => { await api('apply'); route(); }),
+    h('h3', { textContent: 'Recent video performance' }),
+    ...s.recent.map(v => h('div', { className: 'bar' }, h('span', { textContent: v.title }), h('i', { style: `width:${v.views / max * 100}%` }),
+      h('small', { textContent: `${v.views} views, ${v.likes} likes, ${v.comments} comments` }))));
+  if (!s.recent.length) box.append(h('p', { textContent: 'Publish a video to see its performance here.' }));
+}
+
+async function admin(box) {
+  await auth.currentUser.getIdToken(true);
+  const s = await api('admin', { op: 'list' });
+  const act = (label, op, id, note) => button(label, async () => { await api('admin', { op, id, note: note?.value }); toast('Done'); route(); }, 'ghost');
+  const row = (text, ...actions) => h('div', { className: 'note' }, h('p', { textContent: text }), ...actions);
+  const link = id => h('a', { href: `#watch/${id}`, textContent: 'Watch ' });
+  const section = (title, rows, ...top) => h('details', {}, h('summary', { textContent: `${title} (${rows.length})` }), ...top, ...rows);
+  const users = s.users.map(u => row(`${u.displayName} @${u.username}, ${u.followersCount} followers, ${u.accountStatus}`,
+    u.accountStatus === 'active' ? act('Suspend', 'suspend', u.id) : act('Reactivate', 'reactivate', u.id)));
+  const search = h('input', { type: 'search', placeholder: 'Search users', oninput: () => users.forEach(r => r.hidden = !r.textContent.toLowerCase().includes(search.value.toLowerCase())) });
+  box.append(h('h2', { textContent: 'Admin Panel' }),
+    h('div', { className: 'stats' }, ...Object.entries(s.stats).map(([k, n]) => h('div', { className: 'stat' }, h('b', { textContent: n }), h('small', { textContent: k })))),
+    section('Monetization applications', s.apps.map(a => { const note = h('input', { placeholder: 'Review note' });
+      return row(`${a.name} @${a.username}, ${a.validFollowers} valid followers`, note, act('Approve', 'approve', a.id, note), act('Reject', 'reject', a.id, note)); })),
+    section('Reports', s.reports.map(r => row(`${r.type} ${r.type === 'user' ? s.users.find(u => u.id === r.targetId)?.username || r.targetId : ''}: ${r.reason}`,
+      r.type === 'video' && link(r.targetId), r.type === 'video' ? act('Remove video', 'remove', r.targetId) : act('Suspend user', 'suspend', r.targetId), act('Resolve', 'resolve', r.id)))),
+    section('Videos', s.videos.map(v => row(`${v.title}, ${v.creator}, ${v.status}`, link(v.id), v.status === 'removed' ? act('Restore', 'restore', v.id) : act('Remove', 'remove', v.id)))),
+    section('Users', users, search));
+  const news = h('input', { placeholder: 'Announcement to all users' });
+  box.append(news, act('Send announcement', 'announce', '', news));
+}
+
+const creatorRow = async term => h('div', {}, ...(await api('creators', { term })).creators.map(c =>
+  h('a', { className: 'who', href: `#creator/${c.id}`, textContent: `${c.name} (@${c.username}), ${c.followers} followers` })));
+async function creator(box, id) {
+  const c = await api('creator', { target: id });
+  box.append(c.avatar && h('img', { src: c.avatar, className: 'avatar big', alt: '' }), h('h2', { textContent: c.name }),
+    h('small', { textContent: `@${c.username}, ${c.followers} followers` }), h('p', { textContent: c.bio }),
+    !c.mine && button(c.following ? 'Unfollow' : 'Follow', async () => { await api('follow', { target: id }); route(); }),
+    cardGrid(c.videos.filter(visible), 'No public videos yet.'));
+}
+const CONTACT = 'mdsanny098760@gmail.com';
+function rules(box) {
+  const part = (title, text) => h('div', {}, h('h3', { textContent: title }), h('p', { textContent: text }));
+  box.append(h('h2', { textContent: 'Privacy and community rules' }),
+    part('What we store', 'Your email, name, username, photo, videos, comments, likes, follows and views. Data is kept using Google Firebase and Supabase.'),
+    part('Who sees it', 'Public videos, comments and profiles are visible to signed-in users. Administrators can review content, including private videos, for moderation.'),
+    part('Community rules', 'You must be 13 or older. No sexual content, child exploitation, violence, harassment, hate, spam or content you do not have the right to share. Violations lead to removal or suspension.'),
+    part('Contact and deletion', `To report a problem or delete your account and data, email ${CONTACT}.`));
+}
+
+function home(box) {
+  const results = h('div'), input = h('input', { type: 'search', placeholder: 'Search videos or creators' });
+  const filter = h('select', { onchange: async () => {
+    const f = filter.value;
+    if (f === 'Latest') return route();
+    if (f === 'Creators') return results.replaceChildren(await creatorRow(''));
+    const query = f === 'Trending' ? { popular: true, days: 7 } : f === 'Popular' ? { popular: true } : { category: f };
+    try { results.replaceChildren(cardGrid((await api('search', query)).videos, 'Nothing here yet.')); } catch (x) { fail(x); }
+  } }, ...['Latest', 'Trending', 'Popular', 'Creators', 'Entertainment', 'Music', 'Education', 'Gaming', 'Tech', 'Sports'].map(t => h('option', { textContent: t })));
+  box.append(h('form', { className: 'search', onsubmit: async e => {
+    e.preventDefault();
+    const term = input.value.trim();
+    if (!term) return route();
+    try { results.replaceChildren(await creatorRow(term), cardGrid((await api('search', { term })).videos, 'No matching videos found.')); } catch (x) { fail(x); }
+  } }, input, h('button', { textContent: 'Search' })), filter, results);
+  return list(results, false);
+}
+async function following(box) {
+  box.append(h('h2', { textContent: 'Following' }));
+  box.append(cardGrid((await api('following')).videos, 'Follow creators from their video page to see their videos here.'));
+}
+
+async function list(box, mine) {
+  const grid = h('div', { className: 'grid' }), note = h('p');
+  let cursor = null;
+  const load = async () => {
+    const { videos, next } = await api('feed', { cursor, mine });
+    grid.append(...videos.filter(visible).map(card));
+    cursor = next; more.hidden = !next;
+    note.textContent = grid.children.length ? '' : mine ? 'You have no videos yet. Publish one from Upload.' : 'No videos yet. Upload the first one.';
+  };
+  const more = button('Load more', load, 'ghost'); more.hidden = true;
+  note.textContent = 'Loading…';
+  box.append(grid, note, more);
+  await load();
+}
+
+async function watch(box, id) {
+  const d = await api('play', { id });
+  const video = h('video', { controls: true, playsInline: true, src: d.url });
+  let last = 0;
+  video.onerror = async () => { // signed URL expired: fetch a new one and resume
+    if (Date.now() - last < 30000) return toast('This video could not be played');
+    last = Date.now(); const t = video.currentTime;
+    try { video.src = (await api('play', { id })).url; video.currentTime = t; } catch (e) { fail(e); }
+  };
+  const speed = h('select', { onchange: e => video.playbackRate = +e.target.value }, ...[0.5, 1, 1.25, 1.5, 2].map(x => h('option', { value: x, textContent: `${x}×`, selected: x === 1 })));
+  box.append(video, h('h2', { textContent: d.title }), h('a', { className: 'who', href: `#creator/${d.uid}`, textContent: d.creator }), h('small', { textContent: `${d.category}, ${d.views} views` }), h('p', { textContent: d.description }), speed,
+    button('Share', async () => {
+      const url = location.href;
+      if (navigator.share) return navigator.share({ title: d.title, url }).catch(() => {});
+      await navigator.clipboard.writeText(url); toast('Link copied');
+    }),
+    d.mine && button('Delete video', async () => {
+      if (!box.dataset.confirm) { box.dataset.confirm = 1; return toast('Tap Delete again to confirm'); }
+      await api('delete', { id }); location.hash = 'profile';
+    }, 'ghost'));
+  const likeBtn = button('', async () => { Object.assign(d, await api('like', { id })); paint(); });
+  const followBtn = button('', async () => { d.following = (await api('follow', { target: d.uid })).following; paint(); }, 'ghost');
+  const paint = () => { likeBtn.textContent = `${d.liked ? 'Liked' : 'Like'} (${d.likes})`; followBtn.textContent = d.following ? 'Unfollow' : 'Follow'; };
+  paint(); followBtn.hidden = d.mine;
+  const comments = h('div');
+  const loadComments = async () => {
+    const list = (await api('comments', { id })).comments;
+    comments.replaceChildren(...list.map(c => h('div', { className: 'comment' }, h('b', { textContent: c.name }), h('p', { textContent: c.text }),
+      c.canDelete && button('Delete', async () => { await api('deleteComment', { id, commentId: c.id }); await loadComments(); }, 'ghost'))));
+    if (!list.length) comments.append(h('p', { textContent: 'No comments yet.' }));
+  };
+  const commentForm = form([field('Add a comment', 'text', { maxLength: 500 })], 'Post', async v => { await api('comment', { id, text: v.text }); commentForm.reset(); await loadComments(); });
+  if (!d.mine) {
+    const reason = h('select', {}, ...['Spam', 'Abuse or harassment', 'Sexual content', 'Violence', 'Child safety', 'Other'].map(x => h('option', { textContent: x })));
+    const report = (kind, target) => button(`Report ${kind}`, async () => { await api('report', { kind, target, reason: reason.value }); toast('Report sent'); }, 'ghost');
+    box.append(h('details', {}, h('summary', { textContent: 'Report or block' }), reason, report('video', id), report('user', d.uid),
+      button('Block creator', async () => { await api('block', { target: d.uid }); await loadViewer(); location.hash = 'home'; }, 'ghost')));
+  }
+  box.append(h('div', {}, likeBtn, followBtn), h('h3', { textContent: 'Comments' }), commentForm, comments);
+  if (d.mine) {
+    const edit = form([field('Title', 'title', { value: d.title, maxLength: 100 }), field('Description', 'description', { value: d.description, maxLength: 2000, required: false }, 'textarea'),
+      select('Visibility', 'visibility', ['public', 'private'])], 'Save changes', async x => { await api('editVideo', { id, ...x }); toast('Saved'); route(); });
+    edit.elements.visibility.value = d.visibility;
+    box.append(h('details', {}, h('summary', { textContent: 'Edit video' }), edit));
+  }
+  await loadComments();
+  const related = (await api('search', { category: d.category })).videos.filter(v => v.id !== id).slice(0, 6);
+  if (related.length) box.append(h('h3', { textContent: 'Related videos' }), cardGrid(related));
+}
+
+async function shrink(file, width = 640) {
+  const img = await createImageBitmap(file), s = Math.min(1, width / img.width);
+  const c = h('canvas', { width: img.width * s, height: img.height * s });
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return new Promise(r => c.toBlob(r, 'image/jpeg', 0.8));
+}
+const put = (url, file, progress) => new Promise((ok, no) => {
+  const x = new XMLHttpRequest();
+  x.open('PUT', url);
+  x.setRequestHeader('apikey', C.supabaseKey); x.setRequestHeader('Content-Type', file.type);
+  if (progress) x.upload.onprogress = e => e.lengthComputable && progress(Math.round(e.loaded / e.total * 100));
+  x.onload = () => x.status < 300 ? ok() : no(new Error('Upload failed. Tap Publish to retry.'));
+  x.onerror = () => no(new Error('Connection lost. Tap Publish to retry.'));
+  x.send(file);
+});
+
+function upload(box) {
+  const bar = h('progress', { max: 100, value: 0, hidden: true }), status = h('p');
+  box.append(h('h2', { textContent: 'Upload a video' }), form([
+    field('Video (MP4 or WebM, up to 50 MB)', 'video', { type: 'file', accept: 'video/mp4,video/webm' }),
+    field('Thumbnail', 'thumbnail', { type: 'file', accept: 'image/*' }),
+    field('Title', 'title', { maxLength: 100 }),
+    field('Description', 'description', { maxLength: 2000, required: false }, 'textarea'),
+    select('Category', 'category', ['Entertainment', 'Music', 'Education', 'Gaming', 'Tech', 'Sports']),
+    select('Visibility', 'visibility', ['public', 'private']), bar, status
+  ], 'Publish', async v => {
+    await auth.currentUser.reload();
+    if (!auth.currentUser.emailVerified) throw new Error('Verify your email first (see Profile)');
+    await auth.currentUser.getIdToken(true);
+    if (v.video.size > 50 * 1048576) throw new Error('Video is larger than 50 MB');
+    const thumb = await shrink(v.thumbnail);
+    const isShort = await new Promise(r => {
+      const probe = h('video', { preload: 'metadata' });
+      probe.onloadedmetadata = () => r(probe.videoHeight > probe.videoWidth && probe.duration <= 60);
+      probe.onerror = () => r(false); setTimeout(r, 8000, false);
+      probe.src = URL.createObjectURL(v.video);
+    });
+    const s = await api('create', { title: v.title, description: v.description, category: v.category, visibility: v.visibility, type: v.video.type, size: v.video.size, isShort });
+    bar.hidden = false;
+    await put(s.thumbUrl, thumb);
+    await put(s.videoUrl, v.video, p => { bar.value = p; status.textContent = `${p}% uploaded`; });
+    await api('publish', { id: s.id });
+    toast('Published'); location.hash = `watch/${s.id}`;
+  }));
+}
+
+async function profile(box) {
+  const u = auth.currentUser;
+  await u.reload();
+  const d = (await db.doc(`users/${u.uid}`).get()).data();
+  box.append(h('h2', { textContent: d.displayName }), h('small', { textContent: `@${d.username}` }),
+    h('p', { textContent: `${d.followersCount} followers, ${d.followingCount} following, ${d.totalVideos} videos` }),
+    !u.emailVerified && button('Resend verification email', async () => { await u.sendEmailVerification(); toast('Email sent'); }),
+    h('label', {}, 'Profile photo', h('input', { type: 'file', accept: 'image/*', onchange: async e => {
+      try {
+        const photo = await shrink(e.target.files[0], 128), a = await api('avatarUrl');
+        await put(a.url, photo); await api('setAvatar', { path: a.path }); toast('Photo updated');
+      } catch (x) { fail(x); }
+    } })), button('My public page', () => { location.hash = `creator/${u.uid}`; }), button('Privacy and rules', () => { location.hash = 'rules'; }), viewer.admin && button('Admin Panel', () => { location.hash = 'admin'; }),
+    ...viewer.blocked.map(b => button(`Unblock ${b.name}`, async () => { await api('block', { target: b.id, undo: true }); await loadViewer(); route(); }, 'ghost')), button('Creator Dashboard', () => { location.hash = 'dashboard'; }), button('Log out', () => auth.signOut(), 'ghost'), h('p', { textContent: d.bio }), h('details', {}, h('summary', { textContent: 'Edit profile' }),
+      form([field('Name', 'displayName', { value: d.displayName, maxLength: 50 }), field('Bio', 'bio', { value: d.bio, maxLength: 160, required: false }, 'textarea')],
+        'Save', async v => { await api('editProfile', v); route(); })), h('h3', { textContent: 'Your videos' }));
+  await list(box, true);
+}
+
+function route() {
+  const box = h('div'); view.replaceChildren(box);
+  box.append = (...kids) => Element.prototype.append.apply(box, kids.filter(Boolean));
+  if (location.hash === '#rules') return rules(box);
+  nav.hidden = !auth.currentUser;
+  if (!auth.currentUser) return authView(box, false);
+  const [page, id] = location.hash.slice(1).split('/');
+  const run = page === 'watch' ? watch(box, id) : page === 'upload' ? upload(box) : page === 'profile' ? profile(box) : page === 'following' ? following(box) : page === 'creator' ? creator(box, id) : page === 'admin' ? admin(box) : page === 'dashboard' ? dashboard(box) : page === 'shorts' ? shorts(box) : page === 'alerts' ? notifications(box) : home(box);
+  api('unread').then(r => { document.getElementById('bell').textContent = r.count ? `Alerts (${r.count})` : 'Alerts'; }).catch(() => {});
+  Promise.resolve(run).catch(fail);
+}
+auth.onAuthStateChanged(async u => { if (u) await loadViewer().catch(() => {}); if (!registering) route(); });
+window.onhashchange = route;
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body></html>
