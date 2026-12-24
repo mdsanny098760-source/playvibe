@@ -619,5 +619,8 @@ function route() {
 auth.onAuthStateChanged(async u => { if (u) await loadViewer().catch(() => {}); if (!registering) route(); });
 window.onhashchange = route;
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+// block pinch zoom, also where the browser ignores the viewport tag
+for (const type of ['touchstart', 'touchmove']) document.addEventListener(type, e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false, capture: true });
+document.addEventListener('gesturestart', e => e.preventDefault());
 </script>
 </body></html>
