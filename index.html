@@ -28,6 +28,8 @@ nav a{padding:16px 1px;font-size:11px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px}.stat{background:var(--card);border-radius:14px;padding:14px}.stat b{display:block;font-size:24px}
 .bar{margin-bottom:12px}.bar span,.bar small{display:block}.bar i{display:block;height:8px;min-width:2px;border-radius:4px;background:var(--accent)}
 .avatar,.card img.avatar{width:22px;height:22px;aspect-ratio:1;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px}.avatar.big{width:96px;height:96px}.who{display:block;color:var(--accent);padding:6px 0}
+.player{position:relative;min-height:240px}.ad{position:absolute;inset:0;z-index:2;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}.ad a{height:65%}.ad img{max-width:100%;max-height:100%}
+.counter{font-size:40px;font-weight:700;color:#3ddc84;background:var(--card);border-radius:14px;padding:16px;text-align:center;font-variant-numeric:tabular-nums}
 </style></head><body>
 <header><b>PlayVibe</b><small>Watch & Share</small></header>
 <main id="view"></main>
@@ -136,8 +138,8 @@ async function shorts(box) {
       visible = on;
       if (!on) return video.pause();
       try {
-        if (Date.now() - at > 3000000) { d = await api('play', { id: v.id }); at = Date.now(); video.src = d.url; paint(); }
-        if (visible && el.isConnected) play();
+        if (Date.now() - at > 3000000) { d = await api('play', { id: v.id }); at = Date.now(); video.src = d.url; paint(); showAd(el, video, d.ad, v.id); }
+        if (visible && el.isConnected && !el.querySelector('.ad')) play();
       } catch (e) { fail(e); }
     };
     feed.append(el); watcher.observe(el);
@@ -172,6 +174,7 @@ async function dashboard(box) {
     ...s.recent.map(v => h('div', { className: 'bar' }, h('span', { textContent: v.title }), h('i', { style: `width:${v.views / max * 100}%` }),
       h('small', { textContent: `${v.views} views, ${v.likes} likes, ${v.comments} comments` }))));
   if (!s.recent.length) box.append(h('p', { textContent: 'Publish a video to see its performance here.' }));
+  if (s.status === 'approved') await wallet(box);
 }
 
 async function admin(box) {
@@ -182,7 +185,7 @@ async function admin(box) {
   const link = id => h('a', { href: `#watch/${id}`, textContent: 'Watch ' });
   const section = (title, rows, ...top) => h('details', {}, h('summary', { textContent: `${title} (${rows.length})` }), ...top, ...rows);
   const users = s.users.map(u => row(`${u.displayName} @${u.username}, ${u.followersCount} followers, ${u.accountStatus}`,
-    u.accountStatus === 'active' ? act('Suspend', 'suspend', u.id) : act('Reactivate', 'reactivate', u.id)));
+    u.accountStatus === 'active' ? act('Suspend', 'suspend', u.id) : act('Reactivate', 'reactivate', u.id), u.monetizationStatus === 'approved' && act('Stop monetization', 'reject', u.id)));
   const search = h('input', { type: 'search', placeholder: 'Search users', oninput: () => users.forEach(r => r.hidden = !r.textContent.toLowerCase().includes(search.value.toLowerCase())) });
   box.append(h('h2', { textContent: 'Admin Panel' }),
     h('div', { className: 'stats' }, ...Object.entries(s.stats).map(([k, n]) => h('div', { className: 'stat' }, h('b', { textContent: n }), h('small', { textContent: k })))),
@@ -194,6 +197,7 @@ async function admin(box) {
     section('Users', users, search));
   const news = h('input', { placeholder: 'Announcement to all users' });
   box.append(news, act('Send announcement', 'announce', '', news));
+  await money(box);
 }
 
 const creatorRow = async term => h('div', {}, ...(await api('creators', { term })).creators.map(c =>
@@ -209,10 +213,60 @@ const CONTACT = 'mdsanny098760@gmail.com';
 function rules(box) {
   const part = (title, text) => h('div', {}, h('h3', { textContent: title }), h('p', { textContent: text }));
   box.append(h('h2', { textContent: 'Privacy and community rules' }),
-    part('What we store', 'Your email, name, username, photo, videos, comments, likes, follows and views. Data is kept using Google Firebase and Supabase.'),
+    part('What we store', 'Your email, name, username, photo, videos, comments, likes, follows and views. Monetized creators also give a bKash or Nagad number for payment. Data is kept using Google Firebase and Supabase.'),
     part('Who sees it', 'Public videos, comments and profiles are visible to signed-in users. Administrators can review content, including private videos, for moderation.'),
     part('Community rules', 'You must be 13 or older. No sexual content, child exploitation, violence, harassment, hate, spam or content you do not have the right to share. Violations lead to removal or suspension.'),
     part('Contact and deletion', `To report a problem or delete your account and data, email ${CONTACT}.`));
+}
+
+const taka = n => `৳${((n || 0) / 100).toFixed(2)}`;
+function showAd(holder, video, ad, id) {
+  if (!ad) return;
+  let left = 5;
+  const skip = h('button', { type: 'button', disabled: true, textContent: 'Skip in 5' });
+  const layer = h('div', { className: 'ad' }, h('small', { textContent: 'Advertisement' }),
+    h('a', { href: ad.link, target: '_blank', rel: 'noopener' }, h('img', { src: ad.image, alt: 'Advertisement' })), skip);
+  const tick = setInterval(() => {
+    if (--left > 0) return skip.textContent = `Skip in ${left}`;
+    clearInterval(tick); skip.disabled = false; skip.textContent = 'Skip ad';
+  }, 1000);
+  skip.onclick = () => { layer.remove(); api('adView', { id }).catch(() => {}); video.play().catch(() => {}); };
+  holder.append(layer);
+}
+async function wallet(box) {
+  const w = await api('wallet');
+  const f = form([select('Payment method', 'method', ['bKash', 'Nagad']), field('Mobile number', 'number', { value: w.number, inputMode: 'numeric', maxLength: 11 })],
+    'Save number', async v => { await api('savePayout', v); toast('Saved'); });
+  f.elements.method.value = w.method;
+  box.append(h('h3', { textContent: 'Earnings' }), h('div', { className: 'counter', textContent: taka(w.balance) }),
+    h('p', { textContent: `Total earned ${taka(w.earned)}, paid ${taka(w.paid)}, ad views not yet counted ${w.adViews}` }),
+    h('p', { textContent: 'Creators get 30% of ad income, shared by ad views. This balance is not yet money in your account: it is sent by hand after it reaches ৳500. Never share your PIN or OTP.' }), f);
+}
+async function money(box) {
+  const m = await api('money', { op: 'get' });
+  const run = async data => { await api('money', data); toast('Done'); route(); };
+  const due = m.wallets.filter(w => w.balance >= 50000);
+  const sum = key => m.wallets.reduce((n, w) => n + (w[key] || 0), 0);
+  const amount = h('input', { type: 'number', min: 1, placeholder: 'Ad money you received (taka)' });
+  let sure = '';
+  box.append(h('h3', { textContent: 'Our earnings (70%)' }), h('div', { className: 'counter', textContent: taka(m.platform) }),
+    h('p', { textContent: `Received ${taka(m.received)}, owed to creators ${taka(sum('balance'))}, ad views not yet counted ${sum('adViews')}` }),
+    amount, button('Share this money', async () => {
+      if (sure !== amount.value) { sure = amount.value; return toast(`Tap again to share ৳${sure}`); }
+      await run({ op: 'distribute', taka: sure });
+    }),
+    h('details', { open: due.length > 0 }, h('summary', { textContent: `Payments due (${due.length})` }), ...due.map(w => {
+      const trx = h('input', { placeholder: 'TrxID after you send' });
+      return h('div', { className: 'note' }, h('p', { textContent: `${w.name}: ${taka(w.balance)}, ${w.method || ''} ${w.number || 'number not saved yet'}` }),
+        w.number && button('Copy number', async () => { await navigator.clipboard.writeText(w.number); toast('Copied'); }, 'ghost'),
+        w.number && trx, w.number && button('Mark as paid', () => run({ op: 'paid', id: w.id, amount: w.balance, trx: trx.value })));
+    })),
+    h('h3', { textContent: 'Advertisement' }), h('p', { textContent: m.ad ? 'An ad is running on monetized videos.' : 'No ad is running.' }),
+    form([field('Ad image', 'image', { type: 'file', accept: 'image/*' }), field('Advertiser link (https://)', 'link', { type: 'url' })], 'Start this ad', async v => {
+      const image = await shrink(v.image), a = await api('money', { op: 'adUrl' });
+      await put(a.url, image); await run({ op: 'setAd', path: a.path, link: v.link });
+    }),
+    m.ad && button('Stop the ad', () => run({ op: 'removeAd' }), 'ghost'));
 }
 
 function home(box) {
@@ -262,7 +316,9 @@ async function watch(box, id) {
     try { video.src = (await api('play', { id })).url; video.currentTime = t; } catch (e) { fail(e); }
   };
   const speed = h('select', { onchange: e => video.playbackRate = +e.target.value }, ...[0.5, 1, 1.25, 1.5, 2].map(x => h('option', { value: x, textContent: `${x}×`, selected: x === 1 })));
-  box.append(video, h('h2', { textContent: d.title }), h('a', { className: 'who', href: `#creator/${d.uid}`, textContent: d.creator }), h('small', { textContent: `${d.category}, ${d.views} views` }), h('p', { textContent: d.description }), speed,
+  const player = h('div', { className: 'player' }, video);
+  showAd(player, video, d.ad, id);
+  box.append(player, h('h2', { textContent: d.title }), h('a', { className: 'who', href: `#creator/${d.uid}`, textContent: d.creator }), h('small', { textContent: `${d.category}, ${d.views} views` }), h('p', { textContent: d.description }), speed,
     button('Share', async () => {
       const url = location.href;
       if (navigator.share) return navigator.share({ title: d.title, url }).catch(() => {});
