@@ -30,10 +30,48 @@ nav a{padding:16px 1px;font-size:11px}
 .avatar,.card img.avatar{width:22px;height:22px;aspect-ratio:1;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px}.avatar.big{width:96px;height:96px}.who{display:block;color:var(--accent);padding:6px 0}
 .player{position:relative;min-height:240px}.ad{position:absolute;inset:0;z-index:2;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}.ad a{height:65%}.ad img{max-width:100%;max-height:100%}
 .counter{font-size:40px;font-weight:700;color:#3ddc84;background:var(--card);border-radius:14px;padding:16px;text-align:center;font-variant-numeric:tabular-nums}
+
+:root{--bg:#070914;--card:#11162b;--text:#eef2ff;--mute:#8f98bd;--line:#252d52;--accent:#8b5cf6;--glow:#22d3ee}
+:root[data-theme=light]{--bg:#f3f5fd;--card:#fff;--text:#121630;--mute:#5a6385;--line:#dce1f4;color-scheme:light}
+body{background:radial-gradient(900px 420px at 100% -10%,#8b5cf62e,transparent),radial-gradient(700px 380px at -10% 0,#22d3ee1f,transparent),var(--bg);background-attachment:fixed;padding-bottom:100px}
+header{align-items:center;gap:10px}header img{width:40px;height:40px;border-radius:12px;box-shadow:0 0 18px #8b5cf688}header div{flex:1;line-height:1.2}header div small{display:block;font-size:11px}
+header b{background:linear-gradient(90deg,var(--accent),var(--glow));-webkit-background-clip:text;background-clip:text;color:transparent}
+header a{color:var(--text);padding:8px;position:relative}header svg{width:24px;height:24px}.out header a{display:none}
+#bell[data-n]:not([data-n=""])::after{content:attr(data-n);position:absolute;top:0;right:0;font-size:10px;background:#ff3d71;color:#fff;border-radius:9px;padding:0 5px}
+nav{left:10px;right:10px;bottom:10px;border-radius:24px;border:1px solid var(--line);background:var(--card);box-shadow:0 10px 30px #0006;align-items:center;z-index:5}
+nav a{color:var(--mute);padding:12px 0;display:grid;place-items:center}nav svg{width:26px;height:26px}nav a.on{color:var(--glow);filter:drop-shadow(0 0 6px #22d3ee88)}
+nav a.plus,nav a.plus.on{flex:none;width:58px;height:58px;margin:-24px 8px 0;border-radius:20px;color:#fff;background:linear-gradient(145deg,#a78bfa,#6d28d9 55%,#0891b2);box-shadow:0 6px 0 #3b1a86,0 10px 24px #8b5cf699,inset 0 2px 2px #fff6}
+input,textarea,select{border-color:var(--line);border-radius:14px}button,.pill{background:linear-gradient(135deg,#7c3aed,#0891b2);color:#fff;border-radius:14px}
+.ghost,.row{background:var(--card);color:var(--text);border:1px solid var(--line)}.pill{display:inline-block;padding:10px 18px;text-decoration:none;align-self:center;white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:8px;display:block}.note,.comment{border-color:var(--line)}
+.row{display:flex;justify-content:space-between;align-items:center;width:100%;margin:8px 0;padding:14px;border-radius:14px;text-align:left}
+.strip{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px}.strip .card{flex:0 0 46%;max-width:240px}
+.channel{display:flex;gap:14px;align-items:center}.chip{flex:0 0 76px;text-align:center;color:var(--text);text-decoration:none}.chip img,.chip span{width:60px;height:60px;border-radius:50%;object-fit:cover;display:grid;place-items:center;margin:auto;background:var(--card);border:2px solid var(--accent)}.chip small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.chips.open{flex-wrap:wrap}
+.info,.side button{color:#fff}
+
+.avatar.letter{display:inline-grid;place-items:center;color:#fff;font-weight:700;font-size:12px;flex:none}.avatar.big.letter{font-size:40px}
+.maker{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none}.maker .avatar{width:40px;height:40px;font-size:18px;margin:0}
+.by{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0}
+.ib{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:24px;padding:9px 14px}
+.ib svg{width:22px;height:22px}.ib span:empty{display:none}.ib.on{color:#ff4d8d}.ib.on svg{fill:currentColor}.ib.down svg{transform:rotate(180deg)}
+.side .ib{flex-direction:column;gap:2px;background:#0007;border:0;padding:10px;font-size:11px}.side .ib.on{color:#ff4d8d}
+.shade{position:fixed;inset:0;z-index:20;background:#0008;display:flex;align-items:flex-end}#toast{z-index:30}
+.sheet{width:100%;height:62vh;display:flex;flex-direction:column;background:var(--card);border-radius:24px 24px 0 0;padding:8px 14px 14px;animation:up .25s}@keyframes up{from{transform:translateY(100%)}}
+.sheet-list{flex:1;overflow-y:auto}form.sheet-form{display:flex;max-width:none;width:100%}.sheet-form input{flex:1;min-width:0;background:var(--bg)}
+.cm{display:flex;gap:10px;margin:14px 0}.cm .avatar{width:34px;height:34px;margin:0}.cm p{margin:2px 0}.cm.reply{margin-left:44px}.cm .ib{border:0;background:none;padding:4px 8px;font-size:12px}.cm .ib svg{width:16px;height:16px}
+
+.stories{gap:14px;margin-bottom:4px}.story{flex:0 0 68px;text-align:center;color:var(--text);text-decoration:none}.story small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ring{display:block;width:66px;height:66px;margin:auto;padding:3px;border-radius:50%;background:conic-gradient(#ff3d9a,#8b5cf6,#22d3ee,#ff3d9a)}.ring .avatar{display:grid;width:60px;height:60px;margin:0;border:3px solid var(--bg);font-size:22px}
+.tags{margin:6px 0 12px}.tags .tag{flex:none;margin:0;padding:7px 16px;border-radius:20px;background:var(--card);color:var(--text);border:1px solid var(--line)}.tags .tag.on{background:linear-gradient(135deg,#ff3d9a,#8b5cf6);color:#fff;border-color:transparent}
+.feed{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;max-width:560px;margin:auto}.post{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:12px 0 8px;overflow:hidden}
+.post>.maker,.post>p,.post>div{padding:0 12px}.post .maker small{display:block}.shot{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;margin-top:10px}.post>p{margin:10px 0 6px;font-weight:600}
+.post>div{display:flex;gap:6px;align-items:center}.post>div small{margin-left:auto}.post .ib{border:0;background:none;padding:6px 8px}.post .ib.on{color:#ff4d8d}
+
+.post{background:none;border:0;border-radius:0;padding:0}.shot{margin:0;border-radius:18px}.post .title{display:block;margin:10px 4px 8px;color:var(--text);text-decoration:none;font-weight:600}.post>.maker{padding:0 4px}.feed{gap:24px}
 </style></head><body>
-<header><b>PlayVibe</b><small>Watch & Share</small></header>
+<header><img src="data:image/png;base64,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" alt=""><div><b>PlayVibe</b><small>Watch & Share</small></div><a href="#alerts" aria-label="Notifications" id="bell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0112 0c0 7 3 8 3 8H3s3-1 3-8m4 12h4"/></svg></a><a href="#settings" aria-label="Settings" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3h4l.5 3 2.5 1 3-1 2 4-2.500 2 .5 2 2 1.500-2 3.500-3-1-2.500 1.500-.5 2.500h-4l-.5-3L7 17.500l-3 1-2-3.500 2.500-2v-2L2 9l2-3.500 3 1L9.500 5zM12 15a3 3 0 100-6 3 3 0 000 6z"/></svg></a></header>
 <main id="view"></main>
-<nav id="nav" hidden><a href="#home">Home</a><a href="#shorts">Shorts</a><a href="#upload">Upload</a><a href="#following">Following</a><a href="#alerts" id="bell">Alerts</a><a href="#profile">Profile</a></nav>
+<nav id="nav" hidden><a href="#home" aria-label="Home" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg></a><a href="#shorts" aria-label="Shorts" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10a2 2 0 012 2v14a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2zm3 6v6l5-3z"/></svg></a><a href="#upload" aria-label="Upload" class="plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></a><a href="#following" aria-label="Following" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zm-7 10c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 010 7m3 4c2 1 3 3 3 6"/></svg></a><a href="#library" aria-label="Library" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16M9 4v16M14 5l5 15"/></svg></a></nav>
 <div id="toast" role="status"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -47,6 +85,10 @@ window.PV_CONFIG = {
 };
 </script><script>
 const C = window.PV_CONFIG;
+const pref = k => { try { return localStorage.getItem('pv_' + k); } catch { return null; } };
+const save = (k, v) => { try { localStorage.setItem('pv_' + k, v); } catch {} };
+const applyTheme = () => { document.documentElement.dataset.theme = pref('light') === '1' ? 'light' : 'dark'; };
+applyTheme();
 firebase.initializeApp(C.firebase);
 const auth = firebase.auth(), db = firebase.firestore();
 const view = document.getElementById('view'), nav = document.getElementById('nav');
@@ -110,7 +152,7 @@ function authView(box, register) {
 }
 
 const card = v => h('a', { className: 'card', href: `#watch/${v.id}` }, h('img', { src: v.thumb, alt: '', loading: 'lazy' }),
-  h('h3', { textContent: v.title }), h('p', {}, v.avatar && h('img', { src: v.avatar, className: 'avatar', alt: '' }), `${v.creator}, ${v.views || 0} views, ${new Date(v.createdAt).toLocaleDateString()}`));
+  h('h3', { textContent: v.title }), h('p', {}, avatar(v.creator, v.uid, v.avatar), `${v.creator}, ${v.views || 0} views, ${new Date(v.createdAt).toLocaleDateString()}`));
 const cardGrid = (videos, empty) => videos.length ? h('div', { className: 'grid' }, ...videos.filter(visible).map(card)) : h('p', { textContent: empty });
 
 const share = async (id, title) => {
@@ -120,23 +162,24 @@ const share = async (id, title) => {
 };
 
 async function shorts(box) {
-  const { videos } = await api('search', { shorts: true });
+  const { videos } = await api('search', { shorts: true, random: true });
   if (!videos.length) return box.append(h('p', { textContent: 'No Shorts yet. Upload a vertical video of 60 seconds or less.' }));
   const feed = h('div', { className: 'shorts' });
   const watcher = new IntersectionObserver(all => all.forEach(e => e.target.show(e.isIntersecting)), { root: feed, threshold: 0.7 });
   for (const v of videos.filter(visible)) {
     let d, at = 0, visible = false;
-    const video = h('video', { loop: true, playsInline: true, preload: 'none', poster: v.thumb });
+    const video = h('video', { loop: true, playsInline: true, muted: pref('muted') === '1', preload: 'none', poster: v.thumb });
+    countViews(video, v.id);
     const play = () => video.play().catch(() => { video.muted = true; video.play().catch(() => {}); });
     video.onclick = () => { if (video.muted) video.muted = false; else if (video.paused) play(); else video.pause(); };
-    const like = button('Like', async () => { if (d) { Object.assign(d, await api('like', { id: v.id })); paint(); } });
-    const follow = button('Follow', async () => { if (d) { d.following = (await api('follow', { target: d.uid })).following; paint(); } });
-    const paint = () => { like.textContent = `${d.liked ? 'Liked' : 'Like'} (${d.likes})`; follow.textContent = d.following ? 'Unfollow' : 'Follow'; follow.hidden = d.mine; };
-    const el = h('section', {}, video, h('div', { className: 'info' }, h('b', { textContent: v.creator }), h('p', { textContent: v.title })),
-      h('div', { className: 'side' }, like, button('Comment', () => { location.hash = `watch/${v.id}`; }), button('Share', () => share(v.id, v.title)), follow));
+    const like = iconBtn(HEART, 'Like', async () => { if (d) { Object.assign(d, await api('like', { id: v.id })); paint(); } });
+    const follow = button('Follow', async () => { if (d) { d.following = (await api('follow', { target: d.uid, videoId: d.id })).following; paint(); } });
+    const paint = () => { setBtn(like, d.likes, d.liked); follow.textContent = d.following ? 'Unfollow' : 'Follow'; follow.hidden = d.mine; };
+    const el = h('section', {}, video, h('div', { className: 'info' }, h('a', { className: 'maker', href: `#creator/${v.uid}` }, avatar(v.creator, v.uid, v.avatar), h('b', { textContent: v.creator })), h('p', { textContent: v.title })),
+      h('div', { className: 'side' }, like, iconBtn(BUBBLE, 'Comments', () => openComments(v.id)), iconBtn(PLANE, 'Share', () => share(v.id, v.title)), follow));
     el.show = async on => {
       visible = on;
-      if (!on) return video.pause();
+      if (!on) { video.pause(); video.currentTime = 0; return; }
       try {
         if (Date.now() - at > 3000000) { d = await api('play', { id: v.id }); at = Date.now(); video.src = d.url; paint(); showAd(el, video, d.ad, v.id); }
         if (visible && el.isConnected && !el.querySelector('.ad')) play();
@@ -149,7 +192,7 @@ async function shorts(box) {
 
 async function notifications(box) {
   const { items } = await api('notifications');
-  const text = { follow: 'followed you', like: 'liked your video', comment: 'commented on your video' };
+  const text = { follow: 'followed you', like: 'liked your video', comment: 'commented on your video', reply: 'replied to your comment' };
   box.append(h('h2', { textContent: 'Notifications' }),
     items.length ? button('Mark all as read', async () => { await api('markRead'); route(); }, 'ghost') : h('p', { textContent: 'No notifications yet.' }),
     ...items.map(n => h('a', { className: n.read ? 'note' : 'note unread', href: n.videoId ? `#watch/${n.videoId}` : '#profile',
@@ -204,7 +247,7 @@ const creatorRow = async term => h('div', {}, ...(await api('creators', { term }
   h('a', { className: 'who', href: `#creator/${c.id}`, textContent: `${c.name} (@${c.username}), ${c.followers} followers` })));
 async function creator(box, id) {
   const c = await api('creator', { target: id });
-  box.append(c.avatar && h('img', { src: c.avatar, className: 'avatar big', alt: '' }), h('h2', { textContent: c.name }),
+  box.append(avatar(c.name, id, c.avatar, 'big'), h('h2', { textContent: c.name }),
     h('small', { textContent: `@${c.username}, ${c.followers} followers` }), h('p', { textContent: c.bio }),
     !c.mine && button(c.following ? 'Unfollow' : 'Follow', async () => { await api('follow', { target: id }); route(); }),
     cardGrid(c.videos.filter(visible), 'No public videos yet.'));
@@ -269,26 +312,109 @@ async function money(box) {
     m.ad && button('Stop the ad', () => run({ op: 'removeAd' }), 'ghost'));
 }
 
+const ago = t => {
+  const s = (Date.now() - t) / 1000;
+  for (const [n, unit] of [[31536000, 'y'], [2592000, 'mo'], [86400, 'd'], [3600, 'h'], [60, 'm']]) if (s >= n) return `${Math.floor(s / n)}${unit} ago`;
+  return 'Just now';
+};
+function post(v) {
+  return h('article', { className: 'post' },
+    h('a', { href: `#watch/${v.id}` }, h('img', { className: 'shot', src: v.thumb, alt: v.title, loading: 'lazy' })),
+    h('a', { className: 'title', href: `#watch/${v.id}`, textContent: v.title }),
+    h('a', { className: 'maker', href: `#creator/${v.uid}` }, avatar(v.creator, v.uid, v.avatar),
+      h('div', {}, h('b', { textContent: v.creator }), h('small', { textContent: `${v.views || 0} views, ${ago(v.createdAt)}` }))));
+}
+function countViews(video, id) {
+  let seen = 0, last = 0, done = false;
+  video.addEventListener('play', () => { if (video.currentTime < 1) { seen = 0; done = false; } last = video.currentTime; });
+  video.addEventListener('timeupdate', () => {
+    const step = video.currentTime - last; last = video.currentTime;
+    if (step > 0 && step < 1.5) seen += step;
+    if (!done && seen >= 3) { done = true; api('view', { id }).catch(() => {}); }
+  });
+}
+function handleEditor(current) {
+  const input = h('input', { value: current, maxLength: 20 }), note = h('small'), ideas = h('div', { className: 'strip tags' });
+  let wait;
+  input.oninput = () => {
+    clearTimeout(wait);
+    wait = setTimeout(async () => {
+      const name = input.value.trim().toLowerCase();
+      try {
+        const r = await api('suggest', { name });
+        if (name !== input.value.trim().toLowerCase()) return;
+        note.textContent = r.available ? `@${name} is available` : `@${name} is not available`;
+        ideas.replaceChildren(...r.suggestions.map(s => button(`@${s}`, () => { input.value = s; input.oninput(); }, 'tag')));
+      } catch (x) { fail(x); }
+    }, 500);
+  };
+  return h('details', {}, h('summary', { textContent: 'Change handle (@username)' }), input, note, ideas,
+    button('Save handle', async () => { await api('setUsername', { username: input.value }); toast('Handle saved'); route(); }));
+}
+const story = (label, face, href) => h('a', { className: 'story', href }, h('span', { className: 'ring' }, face), h('small', { textContent: label }));
 function home(box) {
-  const results = h('div'), input = h('input', { type: 'search', placeholder: 'Search videos or creators' });
-  const filter = h('select', { onchange: async () => {
-    const f = filter.value;
-    if (f === 'Latest') return route();
-    if (f === 'Creators') return results.replaceChildren(await creatorRow(''));
-    const query = f === 'Trending' ? { popular: true, days: 7 } : f === 'Popular' ? { popular: true } : { category: f };
-    try { results.replaceChildren(cardGrid((await api('search', query)).videos, 'Nothing here yet.')); } catch (x) { fail(x); }
-  } }, ...['Latest', 'Trending', 'Popular', 'Creators', 'Entertainment', 'Music', 'Education', 'Gaming', 'Tech', 'Sports'].map(t => h('option', { textContent: t })));
+  const results = h('div'), stories = h('div', { className: 'strip stories' });
+  const input = h('input', { type: 'search', placeholder: 'Search videos or creators' });
+  const posts = videos => videos.length ? h('div', { className: 'feed' }, ...videos.filter(visible).map(post)) : h('p', { textContent: 'Nothing here yet.' });
+  const tags = h('div', { className: 'strip tags' }, ...['All', 'Entertainment', 'Music', 'Education', 'Gaming', 'Tech', 'Sports'].map((t, i) =>
+    button(t, async () => {
+      [...tags.children].forEach((b, j) => b.classList.toggle('on', i === j));
+      if (!i) { results.replaceChildren(); return mix(results); }
+      results.replaceChildren(posts((await api('search', { category: t, random: true })).videos));
+    }, i ? 'tag' : 'tag on')));
   box.append(h('form', { className: 'search', onsubmit: async e => {
     e.preventDefault();
     const term = input.value.trim();
     if (!term) return route();
-    try { results.replaceChildren(await creatorRow(term), cardGrid((await api('search', { term })).videos, 'No matching videos found.')); } catch (x) { fail(x); }
-  } }, input, h('button', { textContent: 'Search' })), filter, results);
-  return list(results, false);
+    try { results.replaceChildren(await creatorRow(term), posts((await api('search', { term })).videos)); } catch (x) { fail(x); }
+  } }, input, h('button', { textContent: 'Search' })), stories, tags, results);
+  api('creators').then(r => stories.append(story('Add video', h('span', { className: 'avatar letter', textContent: '+', style: 'background:#7c3aed' }), '#upload'),
+    ...r.creators.filter(c => visible({ uid: c.id })).map(c => story(c.name, avatar(c.name, c.id, c.avatar), `#creator/${c.id}`)))).catch(fail);
+  return mix(results);
 }
 async function following(box) {
-  box.append(h('h2', { textContent: 'Following' }));
-  box.append(cardGrid((await api('following')).videos, 'Follow creators from their video page to see their videos here.'));
+  const f = await api('following');
+  const chips = h('div', { className: 'strip chips' }, ...f.channels.filter(c => visible({ uid: c.id })).map(c => h('a', { className: 'chip', href: `#creator/${c.id}` },
+    avatar(c.name, c.id, c.avatar), h('small', { textContent: c.name }))));
+  box.append(h('h2', { textContent: 'Following' }), f.channels.length ? chips : h('p', { textContent: 'You are not following anyone yet.' }),
+    f.channels.length > 3 && button('Show all', () => chips.classList.toggle('open'), 'ghost'),
+    h('h3', { textContent: 'Videos you followed from' }), cardGrid(f.videos.filter(visible), 'Follow a creator from a video and it appears here.'));
+}
+const strip = (title, list, page) => h('section', {}, h('h3', { textContent: title }), list.length
+  ? h('div', { className: 'strip' }, ...list.filter(visible).slice(0, 5).map(card), list.length > 5 && h('a', { className: 'pill', href: `#${page}`, textContent: 'Show all →' }))
+  : h('p', { textContent: 'Nothing here yet.' }));
+async function library(box) {
+  const l = await api('library');
+  box.append(h('div', { className: 'channel' }, avatar(l.name, auth.currentUser.uid, l.avatar, 'big'), h('h2', { textContent: l.name })),
+    h('a', { className: 'pill', href: '#profile', textContent: 'View profile' }), strip('History', l.history, 'history'), strip('Liked videos', l.liked, 'liked'));
+}
+async function all(box, kind) {
+  const items = (await api('library', { all: true }))[kind].filter(visible);
+  let day = '';
+  box.append(h('h2', { textContent: kind === 'history' ? 'Watch history' : 'Liked videos' }), !items.length && h('p', { textContent: 'Nothing here yet.' }));
+  for (const v of items) {
+    const date = new Date(v.at).toDateString(), label = date === new Date().toDateString() ? 'Today' : date;
+    if (label !== day) box.append(h('h3', { textContent: day = label }));
+    box.append(card(v));
+  }
+}
+function settings(box) {
+  const toggle = (label, key) => { const input = h('input', { type: 'checkbox', checked: pref(key) === '1', onchange: () => { save(key, input.checked ? '1' : '0'); applyTheme(); } }); return h('label', { className: 'row' }, label, input); };
+  box.append(h('h2', { textContent: 'Settings' }), toggle('Light theme', 'light'), toggle('Autoplay videos', 'autoplay'), toggle('Start Shorts muted', 'muted'),
+    button('Edit profile', () => { location.hash = 'profile'; }, 'row'),
+    button('Change password', async () => { await auth.sendPasswordResetEmail(auth.currentUser.email); toast('Password email sent'); }, 'row'),
+    button('Clear watch history', async () => { await api('clearHistory'); toast('History cleared'); }, 'row'),
+    button('Privacy and rules', () => { location.hash = 'rules'; }, 'row'), button('Log out', () => auth.signOut(), 'row'));
+}
+async function mix(box) {
+  const grid = h('div', { className: 'feed' }), note = h('p', { textContent: 'Loading…' }), seen = [];
+  const load = async () => {
+    const { videos } = await api('search', { random: true, exclude: seen });
+    seen.push(...videos.map(v => v.id)); grid.append(...videos.filter(visible).map(post));
+    more.hidden = videos.length < 24; note.textContent = seen.length ? '' : 'No videos yet. Upload the first one.';
+  };
+  const more = button('Load more', load, 'ghost'); more.hidden = true;
+  box.append(grid, note, more); await load();
 }
 
 async function list(box, mine) {
@@ -306,56 +432,90 @@ async function list(box, mine) {
   await load();
 }
 
+const HEART = 'M12 20s-7-4.5-9-9c-1.5-3.5 1-7 4.5-7 2 0 3.5 1 4.5 2.5C13 5 14.500 4 16.500 4c3.500 0 6 3.500 4.500 7-2 4.500-9 9-9 9z';
+const BUBBLE = 'M21 12a8 8 0 01-11.500 7L4 20l1.500-4.500A8 8 0 1121 12zM8 12h.01M12 12h.01M16 12h.01';
+const PLANE = 'M21 3L10 14M21 3l-7 18-4-7-7-4z';
+const THUMB = 'M7 10v11H3V10zm0 0l4-7c2 0 3 1 2.500 3L13 9h6c1.500 0 2.500 1 2 2.500l-2 8c-.3 1-1 1.500-2 1.500H7';
+const REPLY = 'M9 17l-5-5 5-5M4 12h11a5 5 0 015 5v2';
+const iconBtn = (path, label, fn, count = '', on = false, extra = '') => {
+  const b = button('', fn, `ib ${extra}${on ? ' on' : ''}`);
+  b.setAttribute('aria-label', label);
+  b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg><span></span>`;
+  b.lastChild.textContent = count;
+  return b;
+};
+const setBtn = (b, count, on) => { b.lastChild.textContent = count; b.classList.toggle('on', !!on); };
+const avatar = (name, id, url, extra = '') => url ? h('img', { src: url, className: `avatar ${extra}`, alt: '' })
+  : h('span', { className: `avatar letter ${extra}`, textContent: Array.from(name || '?')[0].toUpperCase(),
+    style: `background:hsl(${[...String(id)].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 360, 7)},65%,48%)` });
+function openComments(id) {
+  let parent = '';
+  const list = h('div', { className: 'sheet-list' }, h('p', { textContent: 'Loading…' }));
+  const input = h('input', { placeholder: 'Add a comment', maxLength: 500 });
+  const shade = h('div', { className: 'shade', onclick: e => { if (e.target === shade) close(); } });
+  const close = () => { shade.remove(); removeEventListener('hashchange', close); };
+  const react = async (c, value) => { await api('react', { id, commentId: c.id, value }); await load(); };
+  const row = c => h('div', { className: c.parentId ? 'cm reply' : 'cm' }, avatar(c.name, c.uid, c.avatar),
+    h('div', {}, h('b', { textContent: c.name }), h('p', { textContent: c.text }), h('div', {},
+      iconBtn(THUMB, 'Like', () => react(c, 1), c.likes, c.mine === 1), iconBtn(THUMB, 'Dislike', () => react(c, -1), c.dislikes, c.mine === -1, 'down'),
+      iconBtn(REPLY, 'Reply', () => { parent = c.parentId || c.id; input.placeholder = `Reply to ${c.name}`; input.focus(); }, 'Reply'),
+      c.canDelete && button('Delete', async () => { await api('deleteComment', { id, commentId: c.id }); await load(); }, 'ib'))));
+  const load = async () => {
+    const { comments } = await api('comments', { id });
+    list.replaceChildren(...comments.filter(c => !c.parentId).flatMap(c => [row(c), ...comments.filter(r => r.parentId === c.id).reverse().map(row)]));
+    if (!comments.length) list.append(h('p', { textContent: 'No comments yet.' }));
+  };
+  const bar = h('form', { className: 'sheet-form', onsubmit: async e => {
+    e.preventDefault();
+    const text = input.value.trim();
+    if (!text) return;
+    try { await api('comment', { id, text, parentId: parent }); input.value = ''; parent = ''; input.placeholder = 'Add a comment'; await load(); } catch (x) { fail(x); }
+  } }, input, h('button', { textContent: 'Post' }));
+  shade.append(h('div', { className: 'sheet' }, h('div', { className: 'by' }, h('b', { textContent: 'Comments' }), iconBtn('M6 6l12 12M18 6L6 18', 'Close', close)), list, bar));
+  document.body.append(shade);
+  addEventListener('hashchange', close);
+  load().catch(fail);
+}
 async function watch(box, id) {
   const d = await api('play', { id });
   const video = h('video', { controls: true, playsInline: true, src: d.url });
+  video.setAttribute('controlslist', 'nodownload');
+  const player = h('div', { className: 'player' }, video);
+  countViews(video, id);
+  showAd(player, video, d.ad, id);
+  video.autoplay = !d.ad && pref('autoplay') === '1';
   let last = 0;
   video.onerror = async () => { // signed URL expired: fetch a new one and resume
     if (Date.now() - last < 30000) return toast('This video could not be played');
     last = Date.now(); const t = video.currentTime;
     try { video.src = (await api('play', { id })).url; video.currentTime = t; } catch (e) { fail(e); }
   };
-  const speed = h('select', { onchange: e => video.playbackRate = +e.target.value }, ...[0.5, 1, 1.25, 1.5, 2].map(x => h('option', { value: x, textContent: `${x}×`, selected: x === 1 })));
-  const player = h('div', { className: 'player' }, video);
-  showAd(player, video, d.ad, id);
-  box.append(player, h('h2', { textContent: d.title }), h('a', { className: 'who', href: `#creator/${d.uid}`, textContent: d.creator }), h('small', { textContent: `${d.category}, ${d.views} views` }), h('p', { textContent: d.description }), speed,
-    button('Share', async () => {
-      const url = location.href;
-      if (navigator.share) return navigator.share({ title: d.title, url }).catch(() => {});
-      await navigator.clipboard.writeText(url); toast('Link copied');
-    }),
-    d.mine && button('Delete video', async () => {
-      if (!box.dataset.confirm) { box.dataset.confirm = 1; return toast('Tap Delete again to confirm'); }
-      await api('delete', { id }); location.hash = 'profile';
-    }, 'ghost'));
-  const likeBtn = button('', async () => { Object.assign(d, await api('like', { id })); paint(); });
-  const followBtn = button('', async () => { d.following = (await api('follow', { target: d.uid })).following; paint(); }, 'ghost');
-  const paint = () => { likeBtn.textContent = `${d.liked ? 'Liked' : 'Like'} (${d.likes})`; followBtn.textContent = d.following ? 'Unfollow' : 'Follow'; };
-  paint(); followBtn.hidden = d.mine;
-  const comments = h('div');
-  const loadComments = async () => {
-    const list = (await api('comments', { id })).comments;
-    comments.replaceChildren(...list.map(c => h('div', { className: 'comment' }, h('b', { textContent: c.name }), h('p', { textContent: c.text }),
-      c.canDelete && button('Delete', async () => { await api('deleteComment', { id, commentId: c.id }); await loadComments(); }, 'ghost'))));
-    if (!list.length) comments.append(h('p', { textContent: 'No comments yet.' }));
-  };
-  const commentForm = form([field('Add a comment', 'text', { maxLength: 500 })], 'Post', async v => { await api('comment', { id, text: v.text }); commentForm.reset(); await loadComments(); });
-  if (!d.mine) {
-    const reason = h('select', {}, ...['Spam', 'Abuse or harassment', 'Sexual content', 'Violence', 'Child safety', 'Other'].map(x => h('option', { textContent: x })));
-    const report = (kind, target) => button(`Report ${kind}`, async () => { await api('report', { kind, target, reason: reason.value }); toast('Report sent'); }, 'ghost');
-    box.append(h('details', {}, h('summary', { textContent: 'Report or block' }), reason, report('video', id), report('user', d.uid),
-      button('Block creator', async () => { await api('block', { target: d.uid }); await loadViewer(); location.hash = 'home'; }, 'ghost')));
-  }
-  box.append(h('div', {}, likeBtn, followBtn), h('h3', { textContent: 'Comments' }), commentForm, comments);
+  const like = iconBtn(HEART, 'Like', async () => { Object.assign(d, await api('like', { id })); setBtn(like, d.likes, d.liked); }, d.likes, d.liked);
+  const follow = button(d.following ? 'Unfollow' : 'Follow', async () => {
+    d.following = (await api('follow', { target: d.uid, videoId: id })).following; follow.textContent = d.following ? 'Unfollow' : 'Follow';
+  });
+  follow.hidden = d.mine;
+  const more = h('details', {}, h('summary', { textContent: d.mine ? 'Manage video' : 'Report or block' }));
   if (d.mine) {
     const edit = form([field('Title', 'title', { value: d.title, maxLength: 100 }), field('Description', 'description', { value: d.description, maxLength: 2000, required: false }, 'textarea'),
       select('Visibility', 'visibility', ['public', 'private'])], 'Save changes', async x => { await api('editVideo', { id, ...x }); toast('Saved'); route(); });
     edit.elements.visibility.value = d.visibility;
-    box.append(h('details', {}, h('summary', { textContent: 'Edit video' }), edit));
+    more.append(edit, button('Delete video', async () => {
+      if (!box.dataset.confirm) { box.dataset.confirm = 1; return toast('Tap Delete again to confirm'); }
+      await api('delete', { id }); location.hash = 'library';
+    }, 'ghost'));
+  } else {
+    const reason = h('select', {}, ...['Spam', 'Abuse or harassment', 'Sexual content', 'Violence', 'Child safety', 'Other'].map(x => h('option', { textContent: x })));
+    const report = (kind, target) => button(`Report ${kind}`, async () => { await api('report', { kind, target, reason: reason.value }); toast('Report sent'); }, 'ghost');
+    more.append(reason, report('video', id), report('user', d.uid),
+      button('Block creator', async () => { await api('block', { target: d.uid }); await loadViewer(); location.hash = 'home'; }, 'ghost'));
   }
-  await loadComments();
-  const related = (await api('search', { category: d.category })).videos.filter(v => v.id !== id).slice(0, 6);
-  if (related.length) box.append(h('h3', { textContent: 'Related videos' }), cardGrid(related));
+  box.append(player, h('h2', { textContent: d.title }), h('small', { textContent: `${d.category}, ${d.views} views` }),
+    h('div', { className: 'by' }, h('a', { className: 'maker', href: `#creator/${d.uid}` }, avatar(d.creator, d.uid, d.avatar), h('b', { textContent: d.creator })), follow),
+    h('div', {}, like, iconBtn(BUBBLE, 'Comments', () => openComments(id), d.comments), iconBtn(PLANE, 'Share', () => share(id, d.title))),
+    h('p', { textContent: d.description }), more);
+  const next = (await api('search', { random: true, exclude: [id] })).videos.filter(visible);
+  box.append(h('div', { className: 'grid' }, ...next.map(card)));
 }
 
 async function shrink(file, width = 640) {
@@ -419,19 +579,21 @@ async function profile(box) {
     } })), button('My public page', () => { location.hash = `creator/${u.uid}`; }), button('Privacy and rules', () => { location.hash = 'rules'; }), viewer.admin && button('Admin Panel', () => { location.hash = 'admin'; }),
     ...viewer.blocked.map(b => button(`Unblock ${b.name}`, async () => { await api('block', { target: b.id, undo: true }); await loadViewer(); route(); }, 'ghost')), button('Creator Dashboard', () => { location.hash = 'dashboard'; }), button('Log out', () => auth.signOut(), 'ghost'), h('p', { textContent: d.bio }), h('details', {}, h('summary', { textContent: 'Edit profile' }),
       form([field('Name', 'displayName', { value: d.displayName, maxLength: 50 }), field('Bio', 'bio', { value: d.bio, maxLength: 160, required: false }, 'textarea')],
-        'Save', async v => { await api('editProfile', v); route(); })), h('h3', { textContent: 'Your videos' }));
+        'Save', async v => { await api('editProfile', v); route(); })), handleEditor(d.username), h('h3', { textContent: 'Your videos' }));
   await list(box, true);
 }
 
 function route() {
   const box = h('div'); view.replaceChildren(box);
+  document.body.classList.toggle('out', !auth.currentUser);
   box.append = (...kids) => Element.prototype.append.apply(box, kids.filter(Boolean));
   if (location.hash === '#rules') return rules(box);
   nav.hidden = !auth.currentUser;
   if (!auth.currentUser) return authView(box, false);
   const [page, id] = location.hash.slice(1).split('/');
-  const run = page === 'watch' ? watch(box, id) : page === 'upload' ? upload(box) : page === 'profile' ? profile(box) : page === 'following' ? following(box) : page === 'creator' ? creator(box, id) : page === 'admin' ? admin(box) : page === 'dashboard' ? dashboard(box) : page === 'shorts' ? shorts(box) : page === 'alerts' ? notifications(box) : home(box);
-  api('unread').then(r => { document.getElementById('bell').textContent = r.count ? `Alerts (${r.count})` : 'Alerts'; }).catch(() => {});
+  nav.querySelectorAll('a').forEach(a => a.classList.toggle('on', a.hash === '#' + (page || 'home')));
+  const run = page === 'watch' ? watch(box, id) : page === 'upload' ? upload(box) : page === 'profile' ? profile(box) : page === 'following' ? following(box) : page === 'library' ? library(box) : page === 'settings' ? settings(box) : page === 'history' || page === 'liked' ? all(box, page) : page === 'creator' ? creator(box, id) : page === 'admin' ? admin(box) : page === 'dashboard' ? dashboard(box) : page === 'shorts' ? shorts(box) : page === 'alerts' ? notifications(box) : home(box);
+  api('unread').then(r => { document.getElementById('bell').dataset.n = r.count || ''; }).catch(() => {});
   Promise.resolve(run).catch(fail);
 }
 auth.onAuthStateChanged(async u => { if (u) await loadViewer().catch(() => {}); if (!registering) route(); });
