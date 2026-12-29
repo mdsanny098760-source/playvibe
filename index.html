@@ -259,7 +259,7 @@ async function admin(box) {
       return row(`${a.name} @${a.username}, ${a.validFollowers} valid followers`, note, act('Approve', 'approve', a.id, note), act('Reject', 'reject', a.id, note)); })),
     section('Reports', s.reports.map(r => row(`${r.type} ${r.type === 'user' ? s.users.find(u => u.id === r.targetId)?.username || r.targetId : ''}: ${r.reason}`,
       r.type === 'video' && link(r.targetId), r.type === 'video' ? act('Remove video', 'remove', r.targetId) : act('Suspend user', 'suspend', r.targetId), act('Resolve', 'resolve', r.id)))),
-    section('Videos', s.videos.map(v => row(`${v.title}, ${v.creator}, ${v.status}`, link(v.id), v.status === 'removed' ? act('Restore', 'restore', v.id) : act('Remove', 'remove', v.id)))),
+    section('Videos', s.videos.map(v => row(`${v.title}, ${v.creator}, ${v.status}`, link(v.id), v.uid === auth.currentUser.uid && act(v.preview ? 'Hide from public page' : 'Show without login', v.preview ? 'unpreview' : 'preview', v.id), v.status === 'removed' ? act('Restore', 'restore', v.id) : act('Remove', 'remove', v.id)))),
     section('Users', users, search));
   const news = h('input', { placeholder: 'Announcement to all users' });
   box.append(news, act('Send announcement', 'announce', '', news));

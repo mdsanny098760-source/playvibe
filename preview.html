@@ -1,0 +1,20 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PlayVibe videos - Watch &amp; Share</title>
+<style>body{margin:0;background:#070914;color:#eef2ff;font:16px/1.6 system-ui,sans-serif}main{max-width:720px;margin:auto;padding:16px}video{width:100%;max-height:70vh;background:#000;border-radius:14px}a{color:#22d3ee}article{margin-bottom:32px}</style></head>
+<body><main><h1>PlayVibe - Watch &amp; Share</h1><p>বাংলাদেশের ভিডিও শেয়ারিং অ্যাপ। নিচে PlayVibe channel-এর কিছু ভিডিও।</p>
+<div id="list">Loading…</div><p><a href="./">Open the app</a> | <a href="./#rules">Privacy and community rules</a></p></main>
+<script>
+const only = new URLSearchParams(location.search).get('v'), list = document.getElementById('list');
+const make = (tag, props = {}) => Object.assign(document.createElement(tag), props);
+fetch('https://qvbaofcdomgcmsqhtprb.supabase.co/functions/v1/media', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: 'sb_publishable_xLOhuungscTaRtY6lQBeYQ_sEKoipMl' }, body: JSON.stringify({ action: 'preview' }) })
+  .then(r => r.json()).then(d => {
+    const videos = d.videos.filter(v => !only || v.id === only);
+    list.textContent = videos.length ? '' : 'No videos yet.';
+    for (const v of videos) {
+      const title = make('h2'); title.append(make('a', { href: '?v=' + v.id, textContent: v.title }));
+      const item = make('article');
+      item.append(title, make('video', { controls: true, playsInline: true, preload: 'none', poster: v.thumb, src: v.url }), make('p', { textContent: v.creator }), make('p', { textContent: v.description }));
+      list.append(item);
+    }
+  }).catch(() => { list.textContent = 'Could not load videos.'; });
+</script></body></html>
