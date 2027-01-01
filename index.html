@@ -246,6 +246,7 @@ async function admin(box) {
   await auth.currentUser.getIdToken(true);
   const s = await api('admin', { op: 'list' });
   const act = (label, op, id, note) => button(label, async () => { await api('admin', { op, id, note: note?.value }); toast('Done'); route(); }, 'ghost');
+  const asked = new Set();
   const row = (text, ...actions) => h('div', { className: 'note' }, h('p', { textContent: text }), ...actions);
   const link = id => h('a', { href: `#watch/${id}`, textContent: 'Watch ' });
   const section = (title, rows, ...top) => h('details', {}, h('summary', { textContent: `${title} (${rows.length})` }), ...top, ...rows);
@@ -259,7 +260,10 @@ async function admin(box) {
       return row(`${a.name} @${a.username}, ${a.validFollowers} valid followers`, note, act('Approve', 'approve', a.id, note), act('Reject', 'reject', a.id, note)); })),
     section('Reports', s.reports.map(r => row(`${r.type} ${r.type === 'user' ? s.users.find(u => u.id === r.targetId)?.username || r.targetId : ''}: ${r.reason}`,
       r.type === 'video' && link(r.targetId), r.type === 'video' ? act('Remove video', 'remove', r.targetId) : act('Suspend user', 'suspend', r.targetId), act('Resolve', 'resolve', r.id)))),
-    section('Videos', s.videos.map(v => row(`${v.title}, ${v.creator}, ${v.status}`, link(v.id), v.uid === auth.currentUser.uid && act(v.preview ? 'Hide from public page' : 'Show without login', v.preview ? 'unpreview' : 'preview', v.id), v.status === 'removed' ? act('Restore', 'restore', v.id) : act('Remove', 'remove', v.id)))),
+    section('Videos', s.videos.map(v => row(`${v.title}, ${v.creator}, ${v.status}`, link(v.id), v.preview ? act('Hide from public page', 'unpreview', v.id) : v.status === 'ready' && button('Show without login', async () => {
+      if (v.uid !== auth.currentUser.uid && !asked.has(v.id)) { asked.add(v.id); return toast('Only with the owner’s permission. Tap again to confirm'); }
+      await api('admin', { op: 'preview', id: v.id }); toast('Done'); route();
+    }, 'ghost'), v.status === 'removed' ? act('Restore', 'restore', v.id) : act('Remove', 'remove', v.id)))),
     section('Users', users, search));
   const news = h('input', { placeholder: 'Announcement to all users' });
   box.append(news, act('Send announcement', 'announce', '', news));
@@ -280,7 +284,7 @@ function rules(box) {
   const part = (title, text) => h('div', {}, h('h3', { textContent: title }), h('p', { textContent: text }));
   box.append(h('h2', { textContent: 'Privacy and community rules' }),
     part('What we store', 'Your email, name, username, photo, videos, comments, likes, follows and views. Monetized creators also give a bKash or Nagad number for payment. When an ad is shown, the advertising partner (such as PureAdz) may receive basic information about your device. Data is kept using Google Firebase and Supabase.'),
-    part('Who sees it', 'Public videos, comments and profiles are visible to signed-in users. Administrators can review content, including private videos, for moderation.'),
+    part('Who sees it', 'Public videos, comments and profiles are visible to signed-in users. With the creator’s permission, some public videos can also be watched without login. Administrators can review content, including private videos, for moderation.'),
     part('Community rules', 'You must be 13 or older. No sexual content, child exploitation, violence, harassment, hate, spam or content you do not have the right to share. Violations lead to removal or suspension.'),
     part('Contact and deletion', `To report a problem or delete your account and data, email ${CONTACT}.`));
 }
